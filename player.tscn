@@ -1,59 +1,47 @@
-[gd_scene load_steps=4 format=3 uid="uid://ceuu150fmggvr"]
+[gd_scene load_steps=8 format=3 uid="uid://ceuu150fmggvr"]
 
-[ext_resource type="PackedScene" uid="uid://drghntm3yxgxx" path="res://happy_ghast_minecraft_fanart.glb" id="1_4flbx"]
-
-[sub_resource type="GDScript" id="GDScript_4flbx"]
-script/source = "extends CharacterBody3D
-
-# How fast the player moves in meters per second.
-@export var speed = 14
-# The downward acceleration when in the air, in meters per second squared.
-@export var fall_acceleration = 75
-
-var target_velocity = Vector3.ZERO
-
-
-func _physics_process(delta):
-	var direction = Vector3.ZERO
-
-	if Input.is_action_pressed(\"move_right\"):
-		direction.x += 1
-	if Input.is_action_pressed(\"move_left\"):
-		direction.x -= 1
-	if Input.is_action_pressed(\"move_back\"):
-		direction.z += 1
-	if Input.is_action_pressed(\"move_forward\"):
-		direction.z -= 1
-
-	if direction != Vector3.ZERO:
-		direction = direction.normalized()
-		# Setting the basis property will affect the rotation of the node.
-		$Pivot.basis = Basis.looking_at(direction)
-
-	# Ground Velocity
-	target_velocity.x = direction.x * speed
-	target_velocity.z = direction.z * speed
-
-	# Vertical Velocity
-	if not is_on_floor(): # If in the air, fall towards the floor. Literally gravity
-		target_velocity.y = target_velocity.y - (fall_acceleration * delta)
-
-	# Moving the Character
-	velocity = target_velocity
-	move_and_slide()
-"
+[ext_resource type="PackedScene" uid="uid://d0ypm0v45pwdv" path="res://art/player.glb" id="1_4flbx"]
+[ext_resource type="Script" uid="uid://cnd3r3qyfy5so" path="res://player.gd" id="1_onrkg"]
+[ext_resource type="AudioStream" uid="uid://wtqjw2js2d8t" path="res://art/salto.mp3" id="3_sweqy"]
+[ext_resource type="AudioStream" uid="uid://d2p4thu6jqy37" path="res://art/punto.mp3" id="4_2hs0m"]
+[ext_resource type="AudioStream" uid="uid://bhaxehqqal7pr" path="res://art/muerte.mp3" id="5_1jxqw"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_4flbx"]
-margin = 1.333
+radius = 0.8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_onrkg"]
+height = 0.24417591
+radius = 1.0
 
 [node name="Player" type="CharacterBody3D"]
-script = SubResource("GDScript_4flbx")
+collision_mask = 6
+script = ExtResource("1_onrkg")
 
 [node name="Pivot" type="Node3D" parent="."]
 
-[node name="Sketchfab_Scene" parent="Pivot" instance=ExtResource("1_4flbx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+[node name="Character" parent="Pivot" instance=ExtResource("1_4flbx")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 shape = SubResource("SphereShape3D_4flbx")
+
+[node name="MobDetector" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22195077, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MobDetector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.040117025, 0.082288265, 0)
+shape = SubResource("CylinderShape3D_onrkg")
+
+[node name="SFXJump" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_sweqy")
+volume_db = -16.082
+
+[node name="SFXPowerUp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_2hs0m")
+
+[node name="SFXDamage" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_1jxqw")
+
+[connection signal="body_entered" from="MobDetector" to="." method="_on_mob_detector_body_entered"]
